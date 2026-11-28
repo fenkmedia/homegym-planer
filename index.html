@@ -113,7 +113,7 @@ zones.onchange=()=>objs.forEach(o=>o.userData.zm&&(o.userData.zm.visible=zones.c
 exp.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([localStorage.gym2]));a.download='homegym_layout.json';a.click()};
 imp.onclick=()=>{const i=document.createElement('input');i.type='file';i.onchange=()=>i.files[0].text().then(t=>load(JSON.parse(t)));i.click()};
 rst.onclick=()=>confirm('Auf Standardvorschlag zurücksetzen?')&&load(DEF);
-function view(v){ceil.visible=v=='eye';if(v=='top'){cam.position.set(L/2,14,B/2+.01);ctl.target.set(L/2,0,B/2)}else if(v=='eye'){cam.position.set(8.5,1.7,0.5);ctl.target.set(3,1.3,3.5)}else{cam.position.set(L/2,9,-6);ctl.target.set(L/2,0,B/2)}ctl.update()}
+function view(v){ceil.visible=v=='eye';if(v=='top'){cam.position.set(L/2,14,B/2+.01);ctl.target.set(L/2,0,B/2)}else if(v=='eye'){cam.position.set(1.65,1.7,0.4);ctl.target.set(6.5,1.3,3.5)}else{cam.position.set(L/2,9,-6);ctl.target.set(L/2,0,B/2)}ctl.update()}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>view(b.dataset.v));view('3d');
 const rs=()=>{R.setSize(el.clientWidth,el.clientHeight);cam.aspect=el.clientWidth/el.clientHeight;cam.updateProjectionMatrix()};addEventListener('resize',rs);rs();
 R.setAnimationLoop(()=>{ctl.update();R.render(S,cam)});
