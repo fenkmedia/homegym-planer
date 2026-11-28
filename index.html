@@ -19,7 +19,7 @@ import*as T from'three';import{OrbitControls}from'three/addons/controls/OrbitCon
 const L=9.7,B=5,H=3.3;
 // Typen: w=Breite(x) d=Tiefe(z) h=Höhe y=Montagehöhe, z=[Zonenbreite,Zonentiefe,Versatz z]
 const TY={
-wrack:{n:'Wall Rack (Wandmontage)',w:1.24,d:0.6,h:2.4,c:0x1a1a1a,wall:1,z:[2.3,2.2,-1.35]},
+wrack:{n:'Wall Rack (Wandmontage)',w:1.24,d:0.6,h:2.4,c:0x1a1a1a,wall:1,z:[2.2,2.2,-1.35]},
 rack:{n:'Squat Rack frei',w:1.2,d:1.25,h:2.3,c:0x222222,z:[2.6,3.2,0.3]},
 bar:{n:'Langhantel 2,2 m',w:2.2,d:0.05,h:0.05,y:1.35,c:0xaaaaaa},
 bench:{n:'Hantelbank',w:0.6,d:1.3,h:0.45,c:0x333333},
@@ -57,13 +57,13 @@ room.add(box(L,0.02,B,0x9a9a96,L/2,-0.01,B/2));const g=new T.GridHelper(10,20,0x
 const wc=0xd8d3c8,t=0.1;
 room.add(box(L,H,t,wc,L/2,H/2,B+t/2));room.add(box(t,H,B,wc,-t/2,H/2,B/2));room.add(box(t,H,B,wc,L+t/2,H/2,B/2));
 // Torwand (26 cm), von außen gesehen: links Fenster 1,35x1, Tür, rechts Tor 2,5x2,8 – Lage geschätzt
-const ft=0.26,fw=(a,b,y0,y1)=>room.add(box(b-a,y1-y0,ft,wc,(a+b)/2,(y0+y1)/2,-ft/2));
+const ft=0.26,fw=(a,b,y0,y1)=>room.add(box(b-a,y1-y0,ft,wc,(a+b)/2,(y0+y1)/2,-ft/2,0.3));
 fw(0,0.4,0,H);fw(0.4,2.9,2.8,H);fw(2.9,5.1,0,H);fw(5.1,6.1,2.1,H);fw(6.1,7.45,0,H);fw(7.45,8.8,0,1.0);fw(7.45,8.8,2.0,H);fw(8.8,L,0,H);
 room.add(box(1.35,1.0,0.02,0x88bbee,8.125,1.5,-0.13,0.4));room.add(box(1,2.1,0.04,0xffffff,5.6,1.05,-0.13));room.add(box(2.5,2.8,0.03,0x7a8088,1.65,1.4,-0.2,0.35));
 room.add(box(1.0,1.0,0.02,0x88bbee,L+0.05,1.7,1.5,0.4));room.children.at(-1).rotation.y=Math.PI/2;
 room.add(box(0.16,H,0.16,0x5a6470,4.85,H/2,2.5));room.add(box(0.3,0.02,0.3,0x5a6470,4.85,0.01,2.5));// Stahlstütze
 const ceil=box(L,0.03,B,0xf4f4f2,L/2,H+0.015,B/2);room.add(ceil);// Gipskartondecke
-const lbl=(s)=>{const c=document.createElement('canvas');c.width=256;c.height=48;const x=c.getContext('2d');x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,0,256,48);x.fillStyle='#fff';x.font='22px sans-serif';x.textAlign='center';x.fillText(s,128,32);const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));sp.scale.set(0.9,0.17,1);return sp};
+const lbl=(s)=>{const c=document.createElement('canvas');c.width=256;c.height=48;const x=c.getContext('2d');x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,0,256,48);x.fillStyle='#fff';x.font='22px sans-serif';x.textAlign='center';x.fillText(s,128,32);const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false}));sp.scale.set(0.6,0.11,1);return sp};
 // Modelle
 function model(k){const p=TY[k],G=new T.Group();
 if(k=='wrack'){const zb=.27,zf=-.27;for(const x of[-.58,.58]){G.add(box(.075,p.h,.075,p.c,x,p.h/2,zf));G.add(box(.25,.01,.25,0x333333,x,.005,zf));G.add(box(.075,.075,.6,p.c,x,p.h-.1,0));G.add(box(.075,.075,.6,p.c,x,1.2,0));G.add(box(.08,.08,.08,0x999999,x,1.4,zf-.06));G.add(box(.15,.4,.02,p.c,x,1.2,zb+.02));G.add(box(.15,.4,.02,p.c,x,p.h-.1,zb+.02))}G.add(box(1.24,.035,.035,0x888888,0,p.h-.05,zf));}
@@ -86,13 +86,13 @@ if(m==0){o.rotation.y=0;o.position.z=B-h}else if(m==1){o.rotation.y=Math.PI;o.po
 function add(k,x,z,r,y){const G=model(k);G.userData.k=k;G.position.set(x,y??TY[k].y??0,z);G.rotation.y=r*Math.PI/180;snap(G);S.add(G);objs.push(G);return G}
 const save=()=>localStorage.gym2=JSON.stringify(objs.map(o=>[o.userData.k,+o.position.x.toFixed(2),+o.position.z.toFixed(2),Math.round(o.rotation.y*180/Math.PI),+o.position.y.toFixed(2)]));
 function load(a){objs.forEach(o=>S.remove(o));objs=[];select(null);a.forEach(e=>add(...e));check();save()}
-load(localStorage.gym2?JSON.parse(localStorage.gym2):DEF);
 // Kollisionsprüfung Zonen
 const body=o=>{const b=new T.Box3();o.traverse(c=>{if(c.isMesh&&!c.userData.zone)b.expandByObject(c)});return b};
 const SKIP=['turf','mat','bar','bench','duct','ductv','peg','mirror','spk','cam','ac','ir','lamp'];
 function check(){for(const o of objs){const m=o.userData.zm;if(!m)continue;box3.setFromObject(m);let bad=box3.min.x<-.02||box3.max.x>L+.02||box3.min.z<-.02||box3.max.z>B+.02;
 const pb=new T.Box3(new T.Vector3(4.77,0,2.42),new T.Vector3(4.93,H,2.58));bad=bad||pb.intersectsBox(box3);
 for(const p of objs)if(p!==o&&!SKIP.includes(p.userData.k)&&body(p).intersectsBox(box3))bad=true;m.material.color.set(bad?0xff3333:0x33aaff)}}
+setTimeout(()=>load(localStorage.gym2?JSON.parse(localStorage.gym2):DEF));
 function select(o){if(sel)sel.traverse(c=>c.isMesh&&c.material.emissive&&c.material.emissive.set(0));sel=o;const s=document.getElementById('sel');
 if(o){o.traverse(c=>c.isMesh&&c.material.emissive&&c.material.emissive.set(0x334455));const p=TY[o.userData.k];s.innerHTML=`<b>${p.n}</b><br>${p.w}×${p.d}×${p.h} m<br>x ${o.position.x.toFixed(2)} · z ${o.position.z.toFixed(2)} · ${Math.round(o.rotation.y*180/Math.PI)}°`;elev.value=o.position.y.toFixed(2)}else s.textContent='nichts gewählt'}
 // Interaktion
@@ -113,7 +113,7 @@ zones.onchange=()=>objs.forEach(o=>o.userData.zm&&(o.userData.zm.visible=zones.c
 exp.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([localStorage.gym2]));a.download='homegym_layout.json';a.click()};
 imp.onclick=()=>{const i=document.createElement('input');i.type='file';i.onchange=()=>i.files[0].text().then(t=>load(JSON.parse(t)));i.click()};
 rst.onclick=()=>confirm('Auf Standardvorschlag zurücksetzen?')&&load(DEF);
-function view(v){ceil.visible=v=='eye';if(v=='top'){cam.position.set(L/2,14,B/2+.01);ctl.target.set(L/2,0,B/2)}else if(v=='eye'){cam.position.set(1.65,1.7,0.4);ctl.target.set(6.5,1.3,3.5)}else{cam.position.set(L/2,9,-6);ctl.target.set(L/2,0,B/2)}ctl.update()}
+function view(v){ceil.visible=v=='eye';if(v=='top'){cam.position.set(L/2,14,B/2+.01);ctl.target.set(L/2,0,B/2)}else if(v=='eye'){cam.position.set(1.65,1.7,0.4);ctl.target.set(6.5,1.3,3.5)}else{const f=innerWidth<800?1.6:1;cam.position.set(L/2,9*f,-4.5*f);ctl.target.set(L/2,0,B/2)}ctl.update()}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>view(b.dataset.v));view('3d');
 const rs=()=>{R.setSize(el.clientWidth,el.clientHeight);cam.aspect=el.clientWidth/el.clientHeight;cam.updateProjectionMatrix()};addEventListener('resize',rs);rs();
 R.setAnimationLoop(()=>{ctl.update();R.render(S,cam)});
